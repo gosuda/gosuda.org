@@ -1,0 +1,46 @@
+package view
+
+import "time"
+
+type PortalAppPreview struct {
+	Name        string
+	Description string
+	Hostname    string
+	Thumbnail   string
+	Tags        []string
+	Ready       int
+	FirstSeenAt time.Time
+}
+
+templ PortalAppCard(app *PortalAppPreview) {
+	<a class="border-2 border-black rounded-lg overflow-hidden transition hover:shadow-lg hover:drop-shadow-lg flex flex-col" href={ templ.SafeURL("https://" + app.Hostname) } target="_blank" rel="noopener noreferrer">
+		if app.Thumbnail != "" {
+			<div class="w-full h-40 bg-gray-100 flex items-center justify-center overflow-hidden">
+				<img src={ app.Thumbnail } alt={ app.Name } class="w-full h-full object-cover" loading="lazy"/>
+			</div>
+		} else {
+			<div class="w-full h-40 bg-gray-200 flex items-center justify-center">
+				<span class="text-4xl">📦</span>
+			</div>
+		}
+		<div class="p-4 flex-grow flex flex-col">
+			<div class="flex items-center justify-between mb-2">
+				<h2 class="text-lg font-bold">{ app.Name }</h2>
+				if app.Ready > 0 {
+					<span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">● live</span>
+				} else {
+					<span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">○ idle</span>
+				}
+			</div>
+			<p class="text-sm text-gray-600 mb-3 flex-grow">{ app.Description }</p>
+			<div class="flex flex-wrap gap-1 mt-auto">
+				for _, tag := range app.Tags {
+					<span class="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded">{ tag }</span>
+				}
+			</div>
+			<div class="mt-3 text-xs text-gray-400">
+				{ app.Hostname }
+			</div>
+		</div>
+	</a>
+}
